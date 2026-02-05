@@ -113,7 +113,7 @@
       valentine.style.display = 'block';
     });
 
-    // No button escape
+    // No button escape logic
     buttons.addEventListener('mousemove', (e) => {
       const rect = noBtn.getBoundingClientRect();
       const dx = Math.abs(e.clientX - (rect.left + rect.width / 2));
@@ -128,13 +128,25 @@
       }
     });
 
-    // YES → mail + celebration
-    yesBtn.addEventListener('click', () => {
-      const email = 'pranaychandrikapure@gmail.com'; // CHANGE THIS
-      const subject = 'Valentine Response';
-      const body = `Hi,\n\n${visitorName} accepted the Valentine proposal 💖`;
+    // YES → send Formspree mail + show celebration
+    yesBtn.addEventListener('click', async () => {
+      if (!visitorName) return;
 
-      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      try {
+        await fetch('https://formspree.io/f/xjkblopp', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name: visitorName,
+            message: `${visitorName} accepted the Valentine proposal 💖`
+          })
+        });
+      } catch (err) {
+        console.error('Formspree error:', err);
+      }
 
       buttons.style.display = 'none';
       result.style.display = 'block';
